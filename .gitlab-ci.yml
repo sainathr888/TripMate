@@ -206,12 +206,18 @@ web:build:
   stage: deploy
   image: $NODE_IMAGE
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $FLY_API_TOKEN_B64 && $NEON_API_KEY
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && ($FLY_API_TOKEN || $FLY_API_TOKEN_B64) && $NEON_API_KEY
   before_script:
     - apt-get update -qq && apt-get install -y -qq curl ca-certificates >/dev/null
     - curl -fsSL "https://github.com/superfly/flyctl/releases/download/v${FLYCTL_VERSION}/flyctl_${FLYCTL_VERSION}_Linux_x86_64.tar.gz" | tar -xz -C /usr/local/bin flyctl
     - npm install -g --silent neonctl@${NEONCTL_VERSION}
-    - export FLY_API_TOKEN="$(printf '%s' "$FLY_API_TOKEN_B64" | base64 -d)"
+    - |
+      case "${FLY_API_TOKEN_B64:-}" in
+        "") ;;
+        FlyV1*|fm1*|fm2_*) FLY_API_TOKEN="$FLY_API_TOKEN_B64" ;;
+        *) FLY_API_TOKEN="$(printf '%s' "$FLY_API_TOKEN_B64" | base64 -d)" ;;
+      esac
+      export FLY_API_TOKEN
 
 review:deploy:
   extends: .review
@@ -231,7 +237,7 @@ review:stop:
   needs: [review:deploy]
   resource_group: review/mr-$CI_MERGE_REQUEST_IID
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $FLY_API_TOKEN_B64 && $NEON_API_KEY
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && ($FLY_API_TOKEN || $FLY_API_TOKEN_B64) && $NEON_API_KEY
       when: manual
       allow_failure: true
   variables:

@@ -4,7 +4,7 @@
 set -euo pipefail
 
 : "${CI_MERGE_REQUEST_IID:?run from a merge request pipeline}"
-: "${FLY_API_TOKEN:?set the FLY_API_TOKEN_B64 CI/CD variable}"
+: "${FLY_API_TOKEN:?set the FLY_API_TOKEN or FLY_API_TOKEN_B64 CI/CD variable}"
 : "${NEON_API_KEY:?set the NEON_API_KEY CI/CD variable}"
 : "${NEON_PROJECT_ID:?set the NEON_PROJECT_ID CI/CD variable}"
 : "${REVIEW_BASIC_AUTH_USER:?set the REVIEW_BASIC_AUTH_USER CI/CD variable}"

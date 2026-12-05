@@ -35,13 +35,13 @@ Each MR gets a preview at `https://tripmate-mr-<MR number>.fly.dev`, behind a sh
 
 One-time setup:
 
-1. Fly.io: run `fly tokens create org --name gitlab-review-apps | tr -d '\n' | base64 -w0` and copy the output. The token contains a space, which GitLab can't mask, so CI stores it base64-encoded.
+1. Fly.io: run `fly tokens create org --name gitlab-review-apps`. The token starts with `FlyV1 `; drop that prefix (flyctl accepts the token without it) so GitLab can mask it. Alternatively store the whole token base64-encoded (`| tr -d '\n' | base64 -w0`) as `FLY_API_TOKEN_B64`.
 2. Neon: create a project in `AWS Asia Pacific (Singapore)`. That matches `primary_region` in `deploy/review/fly.toml`. Copy the project ID (Settings → General) and create an API key (Account → API keys).
 3. GitLab → Settings → CI/CD → Variables: add the variables below. Mark them **Masked**, and leave **Protected** unticked, because MR branches aren't protected.
 
 | Variable | Value |
 | --- | --- |
-| `FLY_API_TOKEN_B64` | Base64-encoded Fly org token from step 1 |
+| `FLY_API_TOKEN` | Fly org token from step 1, without the `FlyV1 ` prefix (or `FLY_API_TOKEN_B64`, base64-encoded) |
 | `NEON_API_KEY` | Neon API key |
 | `NEON_PROJECT_ID` | Neon project ID |
 | `REVIEW_BASIC_AUTH_USER` | Shared username for previews |
@@ -50,7 +50,7 @@ One-time setup:
 | `REVIEW_TRIPMATE_FLAGS` (optional) | `TRIPMATE_FLAGS` JSON for previews |
 | `NEON_DATABASE`, `NEON_ROLE` (optional) | Needed only if the Neon project has more than one database or role |
 
-The review jobs are skipped until `FLY_API_TOKEN_B64` and `NEON_API_KEY` are set.
+The review jobs are skipped until a Fly token and `NEON_API_KEY` are set.
 
 ## Make targets
 
