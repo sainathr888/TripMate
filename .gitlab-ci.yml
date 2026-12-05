@@ -59,8 +59,7 @@ backend:codegen-drift:
   script:
     - curl -fsSL "https://github.com/sqlc-dev/sqlc/releases/download/v${SQLC_VERSION}/sqlc_${SQLC_VERSION}_linux_amd64.tar.gz" | tar -xz -C /usr/local/bin sqlc
     - cd .. && make gen-go
-    - git status --porcelain
-    - git diff --exit-code || { echo "Generated code is stale. Run 'make gen' and commit."; exit 1; }
+    - test -z "$(git status --porcelain)" || { git status --porcelain; git diff; echo "Generated code is stale. Run 'make gen' and commit."; exit 1; }
 
 backend:test:
   extends: .go
@@ -98,7 +97,7 @@ web:check:
   stage: verify
   script:
     - pnpm run gen:api
-    - git diff --exit-code -- src/infrastructure/api.gen.ts || { echo "API client is stale. Run 'make gen' and commit."; exit 1; }
+    - test -z "$(git status --porcelain -- src/infrastructure/api.gen.ts)" || { echo "API client is stale. Run 'make gen' and commit."; exit 1; }
     - pnpm run typecheck
     - pnpm run lint
     - pnpm run arch
