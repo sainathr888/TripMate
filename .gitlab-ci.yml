@@ -246,5 +246,15 @@ review:stop:
     name: review/mr-$CI_MERGE_REQUEST_IID
     action: stop
   script:
-    - flyctl apps destroy "$FLY_APP_PREFIX-$CI_MERGE_REQUEST_IID" --yes || true
-    - neonctl branches delete "mr-$CI_MERGE_REQUEST_IID" --project-id "$NEON_PROJECT_ID" || true
+    - |
+      app="$FLY_APP_PREFIX-$CI_MERGE_REQUEST_IID"
+      apps="$(flyctl apps list --json)" || exit 1
+      if grep -q "\"$app\"" <<<"$apps"; then
+        flyctl apps destroy "$app" --yes
+      fi
+    - |
+      branch="mr-$CI_MERGE_REQUEST_IID"
+      branches="$(neonctl branches list --project-id "$NEON_PROJECT_ID" --output json)" || exit 1
+      if grep -q "\"$branch\"" <<<"$branches"; then
+        neonctl branches delete "$branch" --project-id "$NEON_PROJECT_ID"
+      fi
