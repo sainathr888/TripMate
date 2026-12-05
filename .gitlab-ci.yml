@@ -234,7 +234,7 @@ review:deploy:
 
 review:stop:
   extends: .review
-  needs: [review:deploy]
+  needs: []
   resource_group: review/mr-$CI_MERGE_REQUEST_IID
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && ($FLY_API_TOKEN || $FLY_API_TOKEN_B64) && $NEON_API_KEY
