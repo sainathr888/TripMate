@@ -4,7 +4,7 @@ SHELL := /bin/bash
 
 TLA_JAR ?= $(HOME)/tools/tla2tools.jar
 TLA_COMMUNITY_JAR ?= $(HOME)/tools/CommunityModules-deps.jar
-TRIPMATE_TEST_DATABASE_URL ?= postgres://tripmate:tripmate@localhost:5432/tripmate?sslmode=disable
+TRIPMATE_TEST_DATABASE_URL ?= postgres://tripmate:tripmate@localhost:5432/tripmate_test?sslmode=disable
 export TRIPMATE_TEST_DATABASE_URL
 
 .PHONY: hooks gen-go gen-web check gen drift lint arch test coverage tla web-install web-check db-up db-down build
@@ -28,8 +28,10 @@ gen-go:
 gen-web:
 	cd web && pnpm run gen:api
 
-drift: gen
-	git add -N . && git diff --exit-code -- . ':(exclude)web/pnpm-lock.yaml' || { echo "Generated code is stale: run 'make gen' and commit the result"; exit 1; }
+drift:
+	@snapshot() { git ls-files -m -o --exclude-standard | sort | xargs -r sha256sum; }; \
+	before="$$(snapshot)"; $(MAKE) --no-print-directory gen; after="$$(snapshot)"; \
+	[ "$$before" = "$$after" ] || { echo "Generated code is stale: run 'make gen' and commit the result"; diff <(echo "$$before") <(echo "$$after"); exit 1; }
 
 lint:
 	cd backend && golangci-lint run ./... && golangci-lint fmt --diff ./...
@@ -58,7 +60,9 @@ build:
 	cd web && pnpm run build
 
 db-up:
-	docker run -d --name tripmate-pg -e POSTGRES_USER=tripmate -e POSTGRES_PASSWORD=tripmate -e POSTGRES_DB=tripmate -p 5432:5432 postgres:17-alpine
+	docker run -d --name tripmate-pg -e POSTGRES_USER=tripmate -e POSTGRES_PASSWORD=tripmate -e POSTGRES_DB=tripmate -p 127.0.0.1:5432:5432 postgres:17-alpine
+	until docker exec tripmate-pg pg_isready -U tripmate -d tripmate >/dev/null 2>&1; do sleep 1; done
+	docker exec tripmate-pg createdb -U tripmate tripmate_test
 
 db-down:
 	docker rm -f tripmate-pg
