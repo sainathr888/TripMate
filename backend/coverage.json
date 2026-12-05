@@ -1,0 +1,12 @@
+{
+  "module": "gitlab.com/tripmate-group/tripmate/backend",
+  "exclude": ["_gen\\.go$", "\\.gen\\.go$", "/sqlcgen/", "^cmd/"],
+  "total": 85,
+  "packages": {
+    "internal/domain/trip": 100,
+    "internal/app": 100,
+    "internal/adapters/httpapi": 75,
+    "internal/adapters/postgres": 80,
+    "internal/adapters/memory": 90
+  }
+}

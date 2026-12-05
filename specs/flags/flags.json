@@ -1,0 +1,20 @@
+{
+  "flags": [
+    {
+      "key": "trip-creation",
+      "description": "Kill switch for creating trips. Turn off to stop new trips without a deploy.",
+      "default": true,
+      "owner": "@madhu.1992.blue",
+      "expires": "2027-12-31",
+      "surfaces": ["backend"]
+    },
+    {
+      "key": "theme-switcher",
+      "description": "Shows the light/dark theme switcher.",
+      "default": false,
+      "owner": "@madhu.1992.blue",
+      "expires": "2027-06-30",
+      "surfaces": ["web"]
+    }
+  ]
+}
