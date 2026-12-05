@@ -61,8 +61,8 @@ build:
 
 db-up:
 	docker run -d --name tripmate-pg -e POSTGRES_USER=tripmate -e POSTGRES_PASSWORD=tripmate -e POSTGRES_DB=tripmate -p 127.0.0.1:5432:5432 postgres:17-alpine
-	until docker exec tripmate-pg pg_isready -U tripmate -d tripmate >/dev/null 2>&1; do sleep 1; done
-	docker exec tripmate-pg createdb -U tripmate tripmate_test
+	until docker exec tripmate-pg pg_isready -h 127.0.0.1 -U tripmate -d tripmate >/dev/null 2>&1; do sleep 1; done
+	docker exec tripmate-pg createdb -h 127.0.0.1 -U tripmate tripmate_test
 
 db-down:
 	docker rm -f tripmate-pg
