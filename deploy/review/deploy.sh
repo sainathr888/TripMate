@@ -31,7 +31,11 @@ secrets=(
   "REVIEW_BASIC_AUTH_USER=$REVIEW_BASIC_AUTH_USER"
   "REVIEW_BASIC_AUTH_PASSWORD=$REVIEW_BASIC_AUTH_PASSWORD"
 )
-[ -n "${REVIEW_TRIPMATE_FLAGS:-}" ] && secrets+=("TRIPMATE_FLAGS=$REVIEW_TRIPMATE_FLAGS")
+if [ -n "${REVIEW_TRIPMATE_FLAGS:-}" ]; then
+  secrets+=("TRIPMATE_FLAGS=$REVIEW_TRIPMATE_FLAGS")
+elif grep -qw TRIPMATE_FLAGS <<<"$(flyctl secrets list --app "$app")"; then
+  flyctl secrets unset --stage --app "$app" TRIPMATE_FLAGS >/dev/null
+fi
 flyctl secrets set --stage --app "$app" "${secrets[@]}" >/dev/null
 
 flyctl deploy . \
