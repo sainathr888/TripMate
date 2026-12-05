@@ -1,0 +1,45 @@
+# AGENTS.md
+
+Instructions for AI coding agents (and humans) working in this repo. Read this before editing.
+
+## Definition of done
+
+`make check` passes. CI runs the same checks. Do not weaken a check to make it pass: fix the root cause, or open an issue explaining why the rule is wrong.
+
+## Where things go
+
+| Change | Edit | Then |
+| --- | --- | --- |
+| Lifecycle states, events or transitions | `specs/statecharts/*.json` | `make gen`, update TLA+ invariants if needed, `make tla` |
+| HTTP endpoint or DTO | `api/openapi.yaml` | `make gen`, implement the generated interface in `backend/internal/adapters/httpapi` |
+| SQL schema or query | `backend/internal/adapters/postgres/{migrations,queries}` | `make gen` (sqlc) |
+| Business rule | `backend/internal/domain` and `web/src/domain` | pure functions plus tests; property tests for invariants |
+| Use case | `backend/internal/app`, `web/src/application` | depend on ports (interfaces/types), never on adapters |
+| I/O (DB, HTTP, clock, IDs, env) | adapters / `web/src/infrastructure` | wire in `backend/cmd/*` or `web/app/` only |
+
+Never hand-edit generated files (`*_gen.go`, `*.gen.go`, `*.gen.ts`, `sqlcgen/`, `docs/statecharts/*.md`).
+
+## Layer rules (enforced)
+
+- Go: `domain` imports only pure stdlib; `app` imports `domain` + `context`; adapters never import each other; only `cmd/` wires things. Enforced by `backend/archtest` and depguard in `backend/.golangci.yml`.
+- Web: `domain` → nothing but `domain` (and `xstate`); `application` → `domain`; `infrastructure` and `ui` never import each other; nothing in `src/` imports `app/`. Enforced by `web/.dependency-cruiser.cjs`.
+
+## Banned on purpose
+
+Each ban gives an error message that says what to do instead.
+
+- Go core: `panic`, `time.Now`/timers, `os.Getenv`/`os.Exit`, `context.Background` outside `cmd/`, `math/rand`, package-level mutable vars (except `Err*`), goroutines/channels in domain/app, pointer receivers in domain/app, comments other than `//go:` directives.
+- Web: `useEffect`/`useLayoutEffect`, class components, timers, `fetch`/`process.env` outside `app/`, `Date.now`/`new Date`/`Math.random`, `let`, mutation, loops, `throw`/`try`, `enum`, default exports outside `app/`, `default` switch cases, `any`, non-null `!`, `as unknown as`, comments, and all `eslint-disable` directives.
+
+## API design rules
+
+- Parse, don't validate: raw input becomes a domain value object (`ParseName`, `parseEvent`) once, at the edge.
+- Return typed errors (`Result`, sentinel `Err*`), never stringly-typed failures.
+- One way to do each thing: state changes go only through `Apply` / `applyEvent` driven by the statechart table.
+- Concurrency is explicit: every write carries `expectedVersion`; conflicts are `409 version_conflict`.
+
+## Workflow
+
+1. Open or pick a GitLab issue.
+2. Branch, write the failing test first, implement.
+3. `make check`, push, open an MR with `Closes #N`.

@@ -14,3 +14,5 @@ coverage/
 !.env.example
 *.tsbuildinfo
 .DS_Store
+.go/
+.pnpm-store/
