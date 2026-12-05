@@ -29,6 +29,29 @@ cd backend && TRIPMATE_DATABASE_URL=... go run ./cmd/api
 cd web && TRIPMATE_API_URL=http://localhost:8080 pnpm dev
 ```
 
+## Review apps
+
+Each MR gets a preview at `https://tripmate-mr-<MR number>.fly.dev`, behind a shared username and password. Use the **View app** button in the MR. Each preview has its own Neon database branch. The preview is removed when the MR is merged or closed (ADR 0008).
+
+One-time setup:
+
+1. Fly.io: run `fly tokens create org --name gitlab-review-apps` and copy the token.
+2. Neon: create a project in `AWS Asia Pacific (Singapore)`. That matches `primary_region` in `deploy/review/fly.toml`. Copy the project ID (Settings → General) and create an API key (Account → API keys).
+3. GitLab → Settings → CI/CD → Variables: add the variables below. Mark them **Masked**, and leave **Protected** unticked, because MR branches aren't protected.
+
+| Variable | Value |
+| --- | --- |
+| `FLY_API_TOKEN` | Fly org token from step 1 |
+| `NEON_API_KEY` | Neon API key |
+| `NEON_PROJECT_ID` | Neon project ID |
+| `REVIEW_BASIC_AUTH_USER` | Shared username for previews |
+| `REVIEW_BASIC_AUTH_PASSWORD` | Shared password for previews |
+| `FLY_ORG` (optional) | Fly organization slug, default `personal` |
+| `REVIEW_TRIPMATE_FLAGS` (optional) | `TRIPMATE_FLAGS` JSON for previews |
+| `NEON_DATABASE`, `NEON_ROLE` (optional) | Needed only if the Neon project has more than one database or role |
+
+The review jobs are skipped until `FLY_API_TOKEN` and `NEON_API_KEY` are set.
+
 ## Make targets
 
 | Target | Does |
@@ -60,7 +83,7 @@ cd web && TRIPMATE_API_URL=http://localhost:8080 pnpm dev
 | Formal | TLC: no lost updates, legal steps, absorbing final states, monotonic versions | — |
 | Security | GitLab SAST, Secret Detection, Dependency Scanning, gosec, govulncheck | GitLab SAST, Dependency Scanning, `pnpm audit` |
 
-Feature flags: `specs/flags/flags.json` (ADR 0006). Theming: Tailwind tokens (ADR 0007). Upgrades and rollback: ADR 0005.
+Feature flags: `specs/flags/flags.json` (ADR 0006). Theming: Tailwind tokens (ADR 0007). Upgrades and rollback: ADR 0005. Review apps: ADR 0008.
 
 Not built yet (tracked as GitLab issues): mutation testing, Playwright e2e, contract tests against a running API, load tests, Lean proofs, runtime monitors.
 

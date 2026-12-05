@@ -1,0 +1,11 @@
+.git
+.go
+.pnpm-store
+.tools
+.prev
+**/node_modules
+**/.next
+**/coverage
+backend/bin
+.env
+.env.*

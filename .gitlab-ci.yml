@@ -10,6 +10,7 @@ stages:
   - verify
   - test
   - build
+  - deploy
 
 include:
   - template: Jobs/SAST.gitlab-ci.yml
@@ -24,6 +25,10 @@ variables:
   GOLANGCI_LINT_VERSION: v2.15.0
   GOPATH: $CI_PROJECT_DIR/.go
   GOFLAGS: -mod=readonly
+  FLYCTL_VERSION: "0.5.27"
+  NEONCTL_VERSION: "9.13.0"
+  FLY_APP_PREFIX: tripmate-mr
+  FLY_ORG: personal
 
 .go:
   image: $GO_IMAGE
@@ -196,3 +201,43 @@ web:build:
     NEXT_TELEMETRY_DISABLED: "1"
   script:
     - pnpm run build
+
+.review:
+  stage: deploy
+  image: $NODE_IMAGE
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $FLY_API_TOKEN && $NEON_API_KEY
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq curl ca-certificates >/dev/null
+    - curl -fsSL "https://github.com/superfly/flyctl/releases/download/v${FLYCTL_VERSION}/flyctl_${FLYCTL_VERSION}_Linux_x86_64.tar.gz" | tar -xz -C /usr/local/bin flyctl
+    - npm install -g --silent neonctl@${NEONCTL_VERSION}
+
+review:deploy:
+  extends: .review
+  needs: [backend:build, web:build]
+  resource_group: review/mr-$CI_MERGE_REQUEST_IID
+  environment:
+    name: review/mr-$CI_MERGE_REQUEST_IID
+    url: https://$FLY_APP_PREFIX-$CI_MERGE_REQUEST_IID.fly.dev
+    deployment_tier: development
+    on_stop: review:stop
+    auto_stop_in: 1 week
+  script:
+    - deploy/review/deploy.sh
+
+review:stop:
+  extends: .review
+  needs: [review:deploy]
+  resource_group: review/mr-$CI_MERGE_REQUEST_IID
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $FLY_API_TOKEN && $NEON_API_KEY
+      when: manual
+      allow_failure: true
+  variables:
+    GIT_STRATEGY: none
+  environment:
+    name: review/mr-$CI_MERGE_REQUEST_IID
+    action: stop
+  script:
+    - flyctl apps destroy "$FLY_APP_PREFIX-$CI_MERGE_REQUEST_IID" --yes || true
+    - neonctl branches delete "mr-$CI_MERGE_REQUEST_IID" --project-id "$NEON_PROJECT_ID" || true
