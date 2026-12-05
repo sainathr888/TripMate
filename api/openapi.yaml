@@ -1,0 +1,180 @@
+openapi: 3.0.3
+info:
+  title: TripMate API
+  version: 0.1.0
+  description: Contract-first API. Go server types and the TypeScript client are generated from this file.
+servers:
+  - url: http://localhost:8080
+paths:
+  /healthz:
+    get:
+      operationId: getHealth
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+  /trips:
+    get:
+      operationId: listTrips
+      responses:
+        "200":
+          description: All trips
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TripList"
+    post:
+      operationId: createTrip
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTripRequest"
+      responses:
+        "201":
+          description: Trip created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trip"
+        "422":
+          $ref: "#/components/responses/Problem"
+  /trips/{tripId}:
+    parameters:
+      - $ref: "#/components/parameters/TripId"
+    get:
+      operationId: getTrip
+      responses:
+        "200":
+          description: The trip
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trip"
+        "404":
+          $ref: "#/components/responses/Problem"
+  /trips/{tripId}/transitions:
+    parameters:
+      - $ref: "#/components/parameters/TripId"
+    post:
+      operationId: transitionTrip
+      description: Applies a lifecycle event using optimistic concurrency. expectedVersion must equal the current version.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransitionRequest"
+      responses:
+        "200":
+          description: Trip after the transition
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trip"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+components:
+  parameters:
+    TripId:
+      name: tripId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 64
+  responses:
+    Problem:
+      description: A domain or protocol error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+  schemas:
+    Health:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+    TripStatus:
+      type: string
+      enum: [draft, planned, ongoing, completed, cancelled]
+    TripEvent:
+      type: string
+      enum: [plan, reopen, start, complete, cancel]
+    Trip:
+      type: object
+      additionalProperties: false
+      required: [id, name, status, version, availableEvents]
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        status:
+          $ref: "#/components/schemas/TripStatus"
+        version:
+          type: integer
+          format: int64
+          minimum: 1
+        availableEvents:
+          type: array
+          items:
+            $ref: "#/components/schemas/TripEvent"
+    TripList:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Trip"
+    CreateTripRequest:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+    TransitionRequest:
+      type: object
+      additionalProperties: false
+      required: [event, expectedVersion]
+      properties:
+        event:
+          $ref: "#/components/schemas/TripEvent"
+        expectedVersion:
+          type: integer
+          format: int64
+          minimum: 1
+    ProblemCode:
+      type: string
+      enum: [invalid_name, invalid_transition, version_conflict, not_found, bad_request]
+    Problem:
+      type: object
+      additionalProperties: false
+      required: [code, message]
+      properties:
+        code:
+          $ref: "#/components/schemas/ProblemCode"
+        message:
+          type: string

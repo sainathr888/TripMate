@@ -1,0 +1,15 @@
+{
+  "id": "tripLifecycle",
+  "initial": "draft",
+  "states": ["draft", "planned", "ongoing", "completed", "cancelled"],
+  "final": ["completed", "cancelled"],
+  "events": ["plan", "reopen", "start", "complete", "cancel"],
+  "transitions": [
+    { "from": "draft", "event": "plan", "to": "planned" },
+    { "from": "draft", "event": "cancel", "to": "cancelled" },
+    { "from": "planned", "event": "reopen", "to": "draft" },
+    { "from": "planned", "event": "start", "to": "ongoing" },
+    { "from": "planned", "event": "cancel", "to": "cancelled" },
+    { "from": "ongoing", "event": "complete", "to": "completed" }
+  ]
+}

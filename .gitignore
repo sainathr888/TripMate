@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+coverage/
+*.out
+*.cov
+/backend/bin/
+/specs/tla/states/
+/specs/tla/*.bin
+/specs/tla/*_TTrace_*
+/.tools/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+.DS_Store
