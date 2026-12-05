@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root="$(git rev-parse --show-toplevel)"
+staged="$(git diff --cached --name-only --diff-filter=ACMR)"
+
+if grep -q '^backend/' <<<"$staged"; then
+  (cd "$root/backend" && golangci-lint fmt --diff ./... && golangci-lint run ./... && go test ./archtest/... ./internal/... ./cmd/...)
+fi
+
+if grep -q '^web/' <<<"$staged"; then
+  (cd "$root/web" && pnpm run typecheck && pnpm run lint && pnpm run arch)
+fi
+
+if grep -qE '^(specs/statecharts/|specs/flags/|api/)' <<<"$staged"; then
+  make -C "$root" --no-print-directory drift
+fi

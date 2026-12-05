@@ -1,0 +1,131 @@
+version: "2"
+run:
+  tests: true
+linters:
+  default: none
+  enable:
+    - asasalint
+    - bodyclose
+    - contextcheck
+    - copyloopvar
+    - depguard
+    - errcheck
+    - errname
+    - errorlint
+    - exhaustive
+    - forbidigo
+    - forcetypeassert
+    - gochecknoglobals
+    - gochecknoinits
+    - gocritic
+    - gosec
+    - govet
+    - ineffassign
+    - intrange
+    - makezero
+    - nakedret
+    - nilerr
+    - nilnil
+    - noctx
+    - rowserrcheck
+    - sqlclosecheck
+    - staticcheck
+    - unconvert
+    - unparam
+    - unused
+    - usestdlibvars
+    - wastedassign
+  settings:
+    exhaustive:
+      default-signifies-exhaustive: false
+    forbidigo:
+      analyze-types: true
+      forbid:
+        - pattern: ^panic$
+          msg: panics are hidden control flow; return an error value instead
+        - pattern: ^(fmt\.Print.*|print|println)$
+          msg: use the injected slog logger in cmd/, or return values from the core
+        - pattern: ^time\.(Now|Since|Until|Sleep|After|Tick|NewTimer|NewTicker)$
+          msg: time is a side effect; accept a time.Time or a Clock port as a parameter instead
+        - pattern: ^os\.(Getenv|LookupEnv|Exit|Setenv)$
+          msg: environment access belongs in cmd/ (composition root); pass config values explicitly
+        - pattern: ^context\.(Background|TODO)$
+          msg: thread the caller's context through instead of creating a root context
+        - pattern: ^rand\.
+          msg: randomness is a side effect; inject an ID or random source port
+    depguard:
+      rules:
+        domain:
+          list-mode: lax
+          files: ["**/internal/domain/**", "!$test"]
+          deny:
+            - pkg: gitlab.com/tripmate-group/tripmate/backend/internal/app
+              desc: domain is the innermost layer and must not depend on app
+            - pkg: gitlab.com/tripmate-group/tripmate/backend/internal/adapters
+              desc: domain must not depend on adapters
+            - pkg: database/sql
+              desc: persistence belongs in internal/adapters/postgres
+            - pkg: net
+              desc: networking belongs in adapters
+            - pkg: os
+              desc: OS access belongs in cmd/ or adapters
+            - pkg: github.com/jackc
+              desc: database drivers belong in internal/adapters/postgres
+        app:
+          list-mode: lax
+          files: ["**/internal/app/**", "!$test"]
+          deny:
+            - pkg: gitlab.com/tripmate-group/tripmate/backend/internal/adapters
+              desc: app declares ports; adapters implement them. Wire adapters in cmd/
+            - pkg: database/sql
+              desc: declare a repository port in internal/app instead
+            - pkg: net/http
+              desc: HTTP belongs in internal/adapters/httpapi
+            - pkg: github.com/jackc
+              desc: database drivers belong in internal/adapters/postgres
+            - pkg: github.com/open-feature
+              desc: use the generated app.Flags snapshot via FlagSource; only internal/adapters/flags talks to OpenFeature
+        httpapi:
+          list-mode: lax
+          files: ["**/internal/adapters/httpapi/**"]
+          deny:
+            - pkg: gitlab.com/tripmate-group/tripmate/backend/internal/adapters/postgres
+              desc: adapters must not import each other; wire them in cmd/
+            - pkg: github.com/jackc
+              desc: the HTTP adapter must not touch the database
+        postgres:
+          list-mode: lax
+          files: ["**/internal/adapters/postgres/**"]
+          deny:
+            - pkg: gitlab.com/tripmate-group/tripmate/backend/internal/adapters/httpapi
+              desc: adapters must not import each other; wire them in cmd/
+            - pkg: net/http
+              desc: the persistence adapter must not speak HTTP
+  exclusions:
+    generated: strict
+    rules:
+      - path: ^cmd/
+        linters: [forbidigo]
+        text: (os\.|context\.Background|fmt\.Print|time\.)
+      - path: _test\.go$
+        linters: [forbidigo]
+        text: (context\.Background|time\.)
+      - path: ^tests/integration/
+        linters: [forbidigo]
+        text: os\.Getenv
+      - path: ^cmd/
+        linters: [gosec]
+        text: (G304|G703)
+      - path: internal/adapters/uuidgen/
+        linters: [forbidigo]
+        text: rand\.
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - gitlab.com/tripmate-group/tripmate
+  exclusions:
+    generated: strict
