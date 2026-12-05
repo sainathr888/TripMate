@@ -193,6 +193,7 @@ export interface operations {
                     "application/json": components["schemas"]["Trip"];
                 };
             };
+            400: components["responses"]["Problem"];
             422: components["responses"]["Problem"];
         };
     };
@@ -216,6 +217,7 @@ export interface operations {
                     "application/json": components["schemas"]["Trip"];
                 };
             };
+            400: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
         };
     };
@@ -243,6 +245,7 @@ export interface operations {
                     "application/json": components["schemas"]["Trip"];
                 };
             };
+            400: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
             409: components["responses"]["Problem"];
             422: components["responses"]["Problem"];

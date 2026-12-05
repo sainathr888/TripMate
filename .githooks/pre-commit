@@ -12,6 +12,5 @@ if grep -q '^web/' <<<"$staged"; then
 fi
 
 if grep -qE '^(specs/statecharts/|api/)' <<<"$staged"; then
-  make -C "$root" gen
-  git -C "$root" diff --exit-code || { echo "Generated code changed: review and stage it"; exit 1; }
+  make -C "$root" --no-print-directory drift
 fi

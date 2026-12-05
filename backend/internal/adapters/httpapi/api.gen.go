@@ -490,12 +490,26 @@ func (response CreateTrip201JSONResponse) VisitCreateTripResponse(w http.Respons
 	return err
 }
 
-type CreateTrip422JSONResponse struct{ ProblemJSONResponse }
+type CreateTrip400JSONResponse struct{ ProblemJSONResponse }
+
+func (response CreateTrip400JSONResponse) VisitCreateTripResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ProblemJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTrip422JSONResponse Problem
 
 func (response CreateTrip422JSONResponse) VisitCreateTripResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response.ProblemJSONResponse); err != nil {
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")
@@ -526,12 +540,26 @@ func (response GetTrip200JSONResponse) VisitGetTripResponse(w http.ResponseWrite
 	return err
 }
 
-type GetTrip404JSONResponse struct{ ProblemJSONResponse }
+type GetTrip400JSONResponse struct{ ProblemJSONResponse }
+
+func (response GetTrip400JSONResponse) VisitGetTripResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ProblemJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTrip404JSONResponse Problem
 
 func (response GetTrip404JSONResponse) VisitGetTripResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response.ProblemJSONResponse); err != nil {
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")
@@ -563,12 +591,26 @@ func (response TransitionTrip200JSONResponse) VisitTransitionTripResponse(w http
 	return err
 }
 
-type TransitionTrip404JSONResponse struct{ ProblemJSONResponse }
+type TransitionTrip400JSONResponse struct{ ProblemJSONResponse }
+
+func (response TransitionTrip400JSONResponse) VisitTransitionTripResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ProblemJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TransitionTrip404JSONResponse Problem
 
 func (response TransitionTrip404JSONResponse) VisitTransitionTripResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response.ProblemJSONResponse); err != nil {
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")
@@ -809,23 +851,23 @@ func (sh *strictHandler) TransitionTrip(w http.ResponseWriter, r *http.Request, 
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"vFdRb9s2EP4rxG2PmuWkQdHprQuKrkAHFEuwlyIIGOpksaNIhjwZ9QL99+EoWXYiO4m6ZG+SfPz43Xcf",
-	"eec7UK7xzqKlCMUdeBlkg4QhvV0G7T+V/KQtFOAl1ZCBlQ1CAdT/mEHA21YHLKGg0GIGUdXYSF7VyO+f",
-	"0a6ohuLtWQaNttvXkwxo4xkmUtB2BV3XMVL0zkZMm38J7sZgw4/KWUJL/Ci9N1pJ0s7m36Kz/G234c8B",
-	"Kyjgp3yXVd7/GvMtXtqpxKiC9gwDBbwXpWuktsIF4YMjp5wRGIILwMEDAm9wHlASsi5/4m2LsedUlpqR",
-	"pPkSnMdAmjOopImYgd/7dDdod0+Zk9PlU9Lsa/y1x7gao9zNN1QEXQa/ozRUz2QUSVKbntC2DeO7v+Hq",
-	"KQ7DqkMs9uo2g4ZyJT6zgucc2mXQYIxylVY9TjZh7+IfIX0+sNhKoe1aGl1eJ8mz8ZWCtDFlBhmsMUTt",
-	"7LVytjJaEWRgHV1XrrV8Om5keR0Gr0xlzeByxPoxR+F6OBmPKceG/ZACuwzwu0dFWP7VE+e1lQuNJChA",
-	"W3p7BsmPummbfTdqS7jCMFG3JzCFPSQz85iZn1xLbeSNwcQ/fdKETZyV8kBEhiA3/K7LuddT9mNHN9s7",
-	"X0+xvegju9FS/7Uyutze1iONHXY2UfZYwT5sHbY9Fd5Im+5959H22IEgS63EIPF2SlqF5ojhtf+sZ/t8",
-	"LPqzqz8t/EN9EtKxtC8mF2MZZMV5cv4WWVxnV47T2uVejskbLA/do+w+WznGvd+Ezp2lIBX9UukQSbz/",
-	"8mkhPjoRMawxCIaJQtpSUI3icuPxIq0Vymi0JGRAsUKLQRKWogquEVTrKCptcAEZkCbDPDizPyQh4++5",
-	"oYDl4mSx5Ny5qNJrKODNYrl4w/lKqpMQeZ06zD/8vMJUQS5R6sY8J8BHpKEJPWjmp8vlizXyYYcDffwC",
-	"w1orFDqKninXnMNyCtrHo7TZjpcp4hVpj74/NIAYI3qK6Ufv4gGWu9ljGLow0m+u3LwYw+lw03Xdw/mu",
-	"m0h08qISHZKHvwuV2JVs0bPT02NQI7f9eW90QH7XT63dYw4eFX5FIxzMssZkgpTh8mxWhtm9yf3r4ZW7",
-	"kHyY7LurqTT5brqZ/CWYAbxz8QOrs258lQmjK1QbZVCkEUK0UduVcJ50oyNpJZSzqg0BrdosxIPxQjRt",
-	"JIG3rTTpRuwDSQwXGl959wu7m7Ne8QRNh7lnnaDl/3OCZEXcSZLNtjznm43jf50XP/e4dhn0ba+3XBsM",
-	"FFAT+SLPjVPS1C5S8W75bskO/ncA",
+	"vFffb9w2DP5XBG6P3tlJg6LzWxcUXYEOCJZgL0UQKDJ9VidLikQfegv8vw+UfedLfPlxWbI32aaojx8/",
+	"kfQtKNd6Z9FShPIWvAyyRcKQni6C9l8qXmkLJXhJDWRgZYtQAg0fMwh40+mAFZQUOswgqgZbybta+eMr",
+	"2iU1UL4/yaDVdvN4lAGtPbuJFLRdQt/37Cl6ZyOmw8+CuzbY8lI5S2iJl9J7o5Uk7Wz+PTrL76YDfw5Y",
+	"Qwk/5VNU+fA15ht/6aQKowrasxso4aOoXCu1FS4IHxw55YzAEFwANh498AGnASUh8/In3nQYB0xVpdmT",
+	"NGfBeQykOYJamogZ+J1XtyN3d5g5Oi6eomaX42+Dj8utlbv+joqgz+B3lIaaAxFFktSlFdquZf/ub7h8",
+	"CsO4ax+KnbwdAEO5Cp+ZwVM27TNoMUa5TLseB5t8T/aPgD4dUWyo0HYlja6uEuXZ9pGCtDFFBhmsMETt",
+	"7JVytjZaEWRgHV3VrrN8O65ldRVGrcxpzeBi6+tlisLVeDMeY44F+ykZ9hngD4+KsPprAM57axdaSVCC",
+	"tvT+BJIeddu1u2rUlnCJYcbuAGDudh/NjOPA+ORKaiOvDSb86ZUmbONBIY9AZAhyzc+6OrQ8ZS+7utnO",
+	"/XoK7flg2W8l9V8zo6tNtd7CmHxnM2YfStinjcI2t8IbaVPddx7t4DsQZKmVGCQ+Tkmr0DwgeO2/6oN1",
+	"vk36s7M/T/x9fpKnh8I+nxXGKsia4+T4LTK5zi4dhzXFXm2DN1jtq6OsPls79nu3CZ06S0Eq+qXWIZL4",
+	"ePZlIT47ETGsMAh2E4W0laAGxcXa43naK5TRaEnIgGKJFoMkrEQdXCuo0VHU2uACMiBNhnFwZH9IQva/",
+	"o4YSisXRouDYOanSayjh3aJYvON4JTWJiLxJHeYfXi8xZZBTlLoxzwnwGWlsQvea+XFRvFojH0/Y08fP",
+	"May0QqGjGJByztks52ElPgib5XiRLN4Q9lb3+wYQY8QAMX30Lu5BOc0e49CFkX5z1frVEM6Hm77v7893",
+	"/Yyio1elaB89/F6ohK5iiZ4UxUOuttimeS+Dk+PjA+x3FJPfDlNu/5jitxl5Q+HsZaXBJJoXMVKcHMRI",
+	"dufP4Nv+nZNJPv459JdzKvNpepr9chzgeLol964S88ylUhhdo1orgyKNKKKL2i6F86RbHUkroZxVXQho",
+	"1Xoh7o0vou0iCbzppEkVdzAkMRZMLql3hTDNcW94Q+fD4rNuaPH/3FBZE3eqJMsNzrcXJ9v/+rbloM9g",
+	"aMODRLtgoISGyJd5bpySpnGRyg/Fh4IV/+8A",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

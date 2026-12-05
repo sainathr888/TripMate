@@ -41,6 +41,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Trip"
+        "400":
+          $ref: "#/components/responses/Problem"
         "422":
           $ref: "#/components/responses/Problem"
   /trips/{tripId}:
@@ -55,6 +57,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Trip"
+        "400":
+          $ref: "#/components/responses/Problem"
         "404":
           $ref: "#/components/responses/Problem"
   /trips/{tripId}/transitions:
@@ -76,6 +80,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Trip"
+        "400":
+          $ref: "#/components/responses/Problem"
         "404":
           $ref: "#/components/responses/Problem"
         "409":

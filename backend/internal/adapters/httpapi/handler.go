@@ -54,7 +54,7 @@ func (s server) ListTrips(ctx context.Context, _ ListTripsRequestObject) (ListTr
 func (s server) CreateTrip(ctx context.Context, req CreateTripRequestObject) (CreateTripResponseObject, error) {
 	created, err := s.trips.Create(ctx, req.Body.Name)
 	if errors.Is(err, trip.ErrInvalidName) {
-		return CreateTrip422JSONResponse{ProblemJSONResponse{Code: InvalidName, Message: err.Error()}}, nil
+		return CreateTrip422JSONResponse{Code: InvalidName, Message: err.Error()}, nil
 	}
 	if err != nil {
 		return nil, err
@@ -65,14 +65,14 @@ func (s server) CreateTrip(ctx context.Context, req CreateTripRequestObject) (Cr
 func (s server) GetTrip(ctx context.Context, req GetTripRequestObject) (GetTripResponseObject, error) {
 	id, err := trip.ParseID(req.TripId)
 	if errors.Is(err, trip.ErrInvalidID) {
-		return GetTrip404JSONResponse{ProblemJSONResponse{Code: NotFound, Message: err.Error()}}, nil
+		return GetTrip404JSONResponse{Code: NotFound, Message: err.Error()}, nil
 	}
 	if err != nil {
 		return nil, err
 	}
 	found, err := s.trips.Get(ctx, id)
 	if errors.Is(err, app.ErrNotFound) {
-		return GetTrip404JSONResponse{ProblemJSONResponse{Code: NotFound, Message: err.Error()}}, nil
+		return GetTrip404JSONResponse{Code: NotFound, Message: err.Error()}, nil
 	}
 	if err != nil {
 		return nil, err
@@ -83,7 +83,7 @@ func (s server) GetTrip(ctx context.Context, req GetTripRequestObject) (GetTripR
 func (s server) TransitionTrip(ctx context.Context, req TransitionTripRequestObject) (TransitionTripResponseObject, error) {
 	id, err := trip.ParseID(req.TripId)
 	if errors.Is(err, trip.ErrInvalidID) {
-		return TransitionTrip404JSONResponse{ProblemJSONResponse{Code: NotFound, Message: err.Error()}}, nil
+		return TransitionTrip404JSONResponse{Code: NotFound, Message: err.Error()}, nil
 	}
 	if err != nil {
 		return nil, err
@@ -107,7 +107,7 @@ func (s server) TransitionTrip(ctx context.Context, req TransitionTripRequestObj
 	case err == nil:
 		return TransitionTrip200JSONResponse(toDTO(updated)), nil
 	case errors.Is(err, app.ErrNotFound):
-		return TransitionTrip404JSONResponse{ProblemJSONResponse{Code: NotFound, Message: err.Error()}}, nil
+		return TransitionTrip404JSONResponse{Code: NotFound, Message: err.Error()}, nil
 	case errors.Is(err, app.ErrVersionConflict):
 		return TransitionTrip409JSONResponse{Code: VersionConflict, Message: err.Error()}, nil
 	case errors.Is(err, trip.ErrInvalidTransition):
