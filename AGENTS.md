@@ -15,6 +15,7 @@ Instructions for AI coding agents (and humans) working in this repo. Read this b
 | SQL schema or query | `backend/internal/adapters/postgres/{migrations,queries}` | `make gen` (sqlc) |
 | Business rule | `backend/internal/domain` and `web/src/domain` | pure functions plus tests; property tests for invariants |
 | Use case | `backend/internal/app`, `web/src/application` | depend on ports (interfaces/types), never on adapters |
+| Product problem, rating or PRD | `type::problem` issue, `docs/product/problems.md`, `docs/product/prd/` | see `docs/product/README.md` |
 | I/O (DB, HTTP, clock, IDs, env) | adapters / `web/src/infrastructure` | wire in `backend/cmd/*` or `web/app/` only |
 
 Never hand-edit generated files (`*_gen.go`, `*.gen.go`, `*.gen.ts`, `sqlcgen/`, `docs/statecharts/*.md`).

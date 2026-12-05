@@ -61,4 +61,4 @@ Not built yet (tracked as GitLab issues): mutation testing, Playwright e2e, cont
 
 ## Backlog
 
-The backlog lives in this project's GitLab issues. Use the issue templates in `.gitlab/issue_templates/`. MRs close issues with `Closes #N`.
+The backlog lives in this project's GitLab issues. Use the issue templates in `.gitlab/issue_templates/`. MRs close issues with `Closes #N`. Problem statements, ratings and PRDs follow [`docs/product/`](docs/product/README.md).
